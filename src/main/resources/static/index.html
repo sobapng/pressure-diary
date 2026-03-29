@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дневник давления</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ЭКРАН АВТОРИЗАЦИИ -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <h1 class="auth-title">Дневник давления</h1>
+      <p class="auth-subtitle">Цель: не выше 130 / 80 мм рт. ст.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab auth-tab--active" data-tab="login">Войти</button>
+        <button class="auth-tab" data-tab="register">Регистрация</button>
+      </div>
+
+      <!-- Форма входа -->
+      <form id="login-form" class="auth-form">
+        <label>
+          Логин
+          <input type="text" id="login-username" autocomplete="username" required placeholder="ваш логин">
+        </label>
+        <label>
+          Пароль
+          <input type="password" id="login-password" autocomplete="current-password" required placeholder="••••••">
+        </label>
+        <button type="submit" class="btn-primary btn-full">Войти</button>
+        <p id="login-error" class="auth-error hidden"></p>
+      </form>
+
+      <!-- Форма регистрации -->
+      <form id="register-form" class="auth-form hidden">
+        <label>
+          Логин <span class="auth-hint">(3–32 символа, a–z, 0–9, _)</span>
+          <input type="text" id="reg-username" autocomplete="username" required placeholder="придумайте логин">
+        </label>
+        <label>
+          Пароль <span class="auth-hint">(минимум 6 символов)</span>
+          <input type="password" id="reg-password" autocomplete="new-password" required placeholder="придумайте пароль">
+        </label>
+        <label>
+          Повторите пароль
+          <input type="password" id="reg-password2" autocomplete="new-password" required placeholder="повторите пароль">
+        </label>
+        <button type="submit" class="btn-primary btn-full">Зарегистрироваться</button>
+        <p id="register-error" class="auth-error hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+  <div id="app" class="hidden">
+    <header>
+      <h1>Дневник давления</h1>
+      <p class="subtitle">Цель: не выше 130 / 80 мм рт. ст.</p>
+      <div class="header-user">
+        <span id="header-username"></span>
+        <button id="logout-btn" class="btn-logout">Выйти</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ФОРМА ДОБАВЛЕНИЯ -->
+      <section class="card" id="add-section">
+        <h2>Добавить измерение</h2>
+        <form id="reading-form">
+          <div class="form-row">
+            <label>
+              Систолическое (мм рт. ст.) *
+              <input type="number" id="systolic" min="60" max="300" required placeholder="120">
+            </label>
+            <label>
+              Диастолическое (мм рт. ст.) *
+              <input type="number" id="diastolic" min="40" max="200" required placeholder="80">
+            </label>
+            <label>
+              Пульс (уд/мин)
+              <input type="number" id="pulse" min="30" max="250" placeholder="72">
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              Время суток *
+              <select id="timeOfDay">
+                <option value="morning">Утро</option>
+                <option value="evening">Вечер</option>
+                <option value="other">Другое</option>
+              </select>
+            </label>
+            <label>
+              Дата и время (пусто = сейчас)
+              <input type="datetime-local" id="recordedAt">
+            </label>
+          </div>
+          <div class="form-row full-width">
+            <label>
+              Заметки
+              <input type="text" id="notes" maxlength="500" placeholder="например: после прогулки">
+            </label>
+          </div>
+          <button type="submit" class="btn-primary">Сохранить</button>
+          <span id="form-message"></span>
+        </form>
+      </section>
+
+      <!-- ВСЕ ЗАПИСИ -->
+      <section class="card" id="readings-section">
+        <div class="section-header">
+          <h2>Все записи</h2>
+          <button id="export-btn" class="btn-export" title="Скачать Excel">&#128190; Экспорт в Excel</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="readings-table">
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Время</th>
+                <th>Период</th>
+                <th>Систол.</th>
+                <th>Диастол.</th>
+                <th>Пульс</th>
+                <th>Заметки</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="readings-body">
+              <tr><td colspan="8" class="empty-msg">Загрузка...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="pagination" class="pagination"></div>
+      </section>
+
+      <!-- ГРАФИК ТРЕНДА -->
+      <section class="card" id="chart-section">
+        <h2>Тренд (последние 14 дней)</h2>
+        <div class="chart-container">
+          <canvas id="trend-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- СТАТИСТИКА -->
+      <section class="card" id="stats-section">
+        <h2>Статистика</h2>
+        <div id="stats-grid" class="stats-grid">
+          <div class="stat-block" id="stats-7">
+            <h3>За 7 дней</h3>
+            <div class="stat-loading">Загрузка...</div>
+          </div>
+          <div class="stat-block" id="stats-30">
+            <h3>За 30 дней</h3>
+            <div class="stat-loading">Загрузка...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
